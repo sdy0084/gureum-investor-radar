@@ -674,13 +674,25 @@
     const detailedByCode = new Map(stocks.map(s => [s.code, s]));
     const krxUniverse = Array.isArray(window.KRX_ALL_STOCKS) ? window.KRX_ALL_STOCKS : [];
     krxUniverse.forEach(s => {
-      if (!detailedByCode.has(s.code)) stocks.push(s);
+      const detailed = detailedByCode.get(s.code);
+      if (!detailed) {
+        stocks.push(s);
+        return;
+      }
+
+      const preserveCurated = new Set(["theme", "note", "action", "event", "bigHands"]);
+      Object.entries(s).forEach(([key, value]) => {
+        if (!preserveCurated.has(key) && value !== null && value !== undefined && value !== "") {
+          detailed[key] = value;
+        }
+      });
     });
 
     const controls = ["market","theme","themeSearch","onlyScored","minRoe","maxPbr","maxPer","maxDebt","minObv","minMa","minDrawdown","search","wQuality","wValue","wGrowth","wTechnical","wEvent"];
     let sortKey = "score";
     let sortDir = -1;
     let selectedCode = stocks[0].code;
+    let updateRequestedByPage = false;
 
     const $ = id => document.getElementById(id);
     const has = n => Number.isFinite(n);
@@ -901,6 +913,11 @@
           $("updateStatus").textContent = `업데이트 오류: ${status.error || "원인 미상"}`;
         } else {
           $("updateStatus").textContent = `최근 데이터 업데이트: ${formatDate(status.completedAt)}`;
+          if (updateRequestedByPage && status.phase === "complete") {
+            updateRequestedByPage = false;
+            location.reload();
+            return;
+          }
         }
       } catch {
         $("updateData").hidden = true;
@@ -917,6 +934,7 @@
         if (!response.ok && response.status !== 409) {
           throw new Error("업데이트를 시작하지 못했습니다.");
         }
+        updateRequestedByPage = true;
         $("updateStatus").textContent = "업데이트를 시작했습니다. 기존 데이터는 계속 볼 수 있습니다.";
         checkUpdateStatus();
       } catch (error) {
