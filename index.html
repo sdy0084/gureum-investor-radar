@@ -435,21 +435,21 @@
         <div class="row">
           <div class="field">
             <label>ROE 최소</label>
-            <input id="minRoe" type="number" value="12" step="1" />
+            <input id="minRoe" type="number" value="" step="1" placeholder="전체" />
           </div>
           <div class="field">
             <label>PBR 최대</label>
-            <input id="maxPbr" type="number" value="5" step="0.1" />
+            <input id="maxPbr" type="number" value="" step="0.1" placeholder="전체" />
           </div>
         </div>
         <div class="row">
           <div class="field">
             <label>PER 최대</label>
-            <input id="maxPer" type="number" value="80" step="1" />
+            <input id="maxPer" type="number" value="" step="1" placeholder="전체" />
           </div>
           <div class="field">
             <label>부채비율 최대</label>
-            <input id="maxDebt" type="number" value="260" step="5" />
+            <input id="maxDebt" type="number" value="" step="5" placeholder="전체" />
           </div>
         </div>
       </div>
@@ -458,11 +458,11 @@
         <h2>기술 조건</h2>
         <div class="field">
           <label>OBV 매집 점수 최소 <b id="obvLabel">55</b></label>
-          <input id="minObv" type="range" min="0" max="100" value="40" />
+          <input id="minObv" type="range" min="0" max="100" value="0" />
         </div>
         <div class="field">
           <label>이평선 전환 점수 최소 <b id="maLabel">50</b></label>
-          <input id="minMa" type="range" min="0" max="100" value="35" />
+          <input id="minMa" type="range" min="0" max="100" value="0" />
         </div>
         <div class="field">
           <label>고점 대비 하락률 최소</label>
@@ -700,6 +700,7 @@
     const pct = n => has(n) ? `${n.toFixed(1)}%` : "-";
     const num = n => has(n) ? n : null;
     const display = (n, digits = 1) => has(n) ? n.toFixed(digits) : "-";
+    const filterNumber = id => $(id).value === "" ? null : Number($(id).value);
 
     function clamp(n, min, max) {
       return Math.max(min, Math.min(max, n));
@@ -751,15 +752,19 @@
       const tq = $("themeSearch").value.trim().toLowerCase();
       const market = $("market").value;
       const theme = $("theme").value;
+      const minRoe = filterNumber("minRoe");
+      const maxPbr = filterNumber("maxPbr");
+      const maxPer = filterNumber("maxPer");
+      const maxDebt = filterNumber("maxDebt");
       return enriched().filter(s => {
         if (market !== "ALL" && s.market !== market) return false;
         if (theme !== "ALL" && s.theme !== theme) return false;
         if (tq && !(`${s.theme} ${s.industry || ""} ${s.product || ""}`.toLowerCase().includes(tq))) return false;
         if ($("onlyScored").checked && [s.pbr, s.debt, s.salesCagr, s.obv, s.maSetup].some(v => !has(v))) return false;
-        if (has(s.roe) && s.roe < Number($("minRoe").value)) return false;
-        if (has(s.pbr) && s.pbr > Number($("maxPbr").value)) return false;
-        if (has(s.per) && s.per > Number($("maxPer").value)) return false;
-        if (has(s.debt) && s.debt > Number($("maxDebt").value) && !s.theme.includes("금융") && !s.theme.includes("보험")) return false;
+        if (has(minRoe) && has(s.roe) && s.roe < minRoe) return false;
+        if (has(maxPbr) && has(s.pbr) && s.pbr > maxPbr) return false;
+        if (has(maxPer) && has(s.per) && s.per > maxPer) return false;
+        if (has(maxDebt) && has(s.debt) && s.debt > maxDebt && !s.theme.includes("금융") && !s.theme.includes("보험")) return false;
         if (has(s.obv) && s.obv < Number($("minObv").value)) return false;
         if (has(s.maSetup) && s.maSetup < Number($("minMa").value)) return false;
         if (has(s.drawdown) && s.drawdown < Number($("minDrawdown").value)) return false;
@@ -808,7 +813,7 @@
         tbody.appendChild(tr);
       });
 
-      $("statCount").textContent = rows.length;
+      $("statCount").textContent = `${rows.length.toLocaleString("ko-KR")} / ${stocks.length.toLocaleString("ko-KR")}`;
       const scored = rows.filter(s => has(s.score));
       $("statAvg").textContent = scored.length ? Math.round(scored.reduce((a, s) => a + s.score, 0) / scored.length) : "-";
       $("statTop").textContent = scored[0]?.name || rows[0]?.name || "-";
@@ -966,12 +971,12 @@
     $("reset").addEventListener("click", () => {
       $("market").value = "ALL";
       $("theme").value = "ALL";
-      $("minRoe").value = 12;
-      $("maxPbr").value = 5;
-      $("maxPer").value = 80;
-      $("maxDebt").value = 260;
-      $("minObv").value = 40;
-      $("minMa").value = 35;
+      $("minRoe").value = "";
+      $("maxPbr").value = "";
+      $("maxPer").value = "";
+      $("maxDebt").value = "";
+      $("minObv").value = 0;
+      $("minMa").value = 0;
       $("minDrawdown").value = 0;
       $("search").value = "";
       $("themeSearch").value = "";
