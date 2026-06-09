@@ -1,0 +1,17 @@
+{
+  "name": "gureum-investor-radar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "구름 투자 레이더 - 선배님 100억 프로젝트용 종목 스크리너",
+  "scripts": {
+    "start": "node server.mjs",
+    "serve": "node server.mjs"
+  },
+  "keywords": [
+    "stocks",
+    "korea",
+    "screener",
+    "gureum"
+  ],
+  "license": "UNLICENSED"
+}

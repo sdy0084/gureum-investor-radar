@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>구름 투자 레이더</title>
+  <style>
+    :root {
+      --bg: #111418;
+      --panel: #191e24;
+      --panel-2: #20262e;
+      --line: #303946;
+      --text: #edf2f7;
+      --muted: #9aa8b8;
+      --gold: #e9b94f;
+      --green: #49c27d;
+      --blue: #5aa7ff;
+      --red: #ef6f6c;
+      --chip: #27313d;
+      --shadow: 0 16px 44px rgba(0, 0, 0, 0.24);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-width: 1100px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 288px 1fr 352px;
+      min-height: 100vh;
+    }
+
+    aside, main, .detail {
+      padding: 22px;
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #12161b;
+    }
+
+    main {
+      min-width: 0;
+    }
+
+    .detail {
+      border-left: 1px solid var(--line);
+      background: #141920;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f1c45d, #a87925);
+      color: #1a1d21;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 21px;
+      line-height: 1.2;
+    }
+
+    .sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section h2 {
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row > * { flex: 1; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .title-block h2 {
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .search {
+      width: 340px;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 9px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      background: var(--gold);
+      color: #141414;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .update-status {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 78px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      margin-top: 8px;
+    }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 10px;
+      text-align: right;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #1f2630;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover,
+    tbody tr.active {
+      background: #232b35;
+    }
+
+    .name {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .code {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .score {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .blue { color: var(--blue); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .detail-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .detail-title h2 {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kv div {
+      background: #151a21;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+    }
+
+    .kv span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .kv strong {
+      font-size: 15px;
+    }
+
+    .bar {
+      height: 9px;
+      background: #2b3440;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #5ac28c);
+      width: 0;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .list div {
+      border-left: 3px solid var(--gold);
+      padding-left: 9px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .weight-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .weight-line {
+      display: grid;
+      grid-template-columns: 1fr 54px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mini {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="mark">G</div>
+        <div>
+          <h1>구름 투자 레이더</h1>
+          <p class="sub">100억 프로젝트용 종목 발굴기</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>기본 필터</h2>
+        <div class="field">
+          <label>시장</label>
+          <select id="market">
+            <option value="ALL">전체</option>
+            <option value="KOSPI">KOSPI</option>
+            <option value="KOSDAQ">KOSDAQ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>테마</label>
+          <select id="theme"></select>
+        </div>
+        <div class="field">
+          <label>테마 키워드</label>
+          <input id="themeSearch" type="text" placeholder="예: 바이오, 반도체, 전력, 조선" />
+          <div class="mini">테마, 업종, 주요제품을 함께 검색합니다.</div>
+        </div>
+        <div class="field">
+          <label class="row" style="justify-content:flex-start; gap:8px;">
+            <input id="onlyScored" type="checkbox" style="width:auto;" />
+            <span>정밀 지표 있는 종목만 보기</span>
+          </label>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>ROE 최소</label>
+            <input id="minRoe" type="number" value="12" step="1" />
+          </div>
+          <div class="field">
+            <label>PBR 최대</label>
+            <input id="maxPbr" type="number" value="5" step="0.1" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>PER 최대</label>
+            <input id="maxPer" type="number" value="80" step="1" />
+          </div>
+          <div class="field">
+            <label>부채비율 최대</label>
+            <input id="maxDebt" type="number" value="260" step="5" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>기술 조건</h2>
+        <div class="field">
+          <label>OBV 매집 점수 최소 <b id="obvLabel">55</b></label>
+          <input id="minObv" type="range" min="0" max="100" value="40" />
+        </div>
+        <div class="field">
+          <label>이평선 전환 점수 최소 <b id="maLabel">50</b></label>
+          <input id="minMa" type="range" min="0" max="100" value="35" />
+        </div>
+        <div class="field">
+          <label>고점 대비 하락률 최소</label>
+          <input id="minDrawdown" type="number" value="0" step="1" />
+          <div class="mini">이미 많이 오른 종목을 거르기 위한 조건입니다.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>가중치 수정</h2>
+        <div class="weight-grid">
+          <div class="weight-line"><span>실적/ROE</span><input id="wQuality" type="number" value="25" /></div>
+          <div class="weight-line"><span>저평가</span><input id="wValue" type="number" value="20" /></div>
+          <div class="weight-line"><span>5년 성장</span><input id="wGrowth" type="number" value="20" /></div>
+          <div class="weight-line"><span>기술 눌림</span><input id="wTechnical" type="number" value="25" /></div>
+          <div class="weight-line"><span>이벤트/파이프라인</span><input id="wEvent" type="number" value="10" /></div>
+        </div>
+        <button class="btn primary" id="saveWeights" style="width:100%; margin-top:12px;">설정 저장</button>
+      </div>
+
+      <div class="section">
+        <h2>자료</h2>
+        <button class="btn" id="exportCsv" style="width:100%;">현재 목록 CSV</button>
+        <p class="note" style="margin-top:10px;">1차 버전은 샘플 데이터입니다. 다음 단계에서 네이버 증권, DART, KRX 데이터 수집기를 붙이면 실시간 후보군으로 확장합니다.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <div class="title-block">
+          <h2>선배님 기준 종목 스크리너</h2>
+          <p class="sub">저평가, 5년 실적, OBV 매집, 이평선 전환 직전 후보를 점수화합니다.</p>
+        </div>
+        <div class="row" style="flex:0 0 auto;">
+          <input class="search" id="search" type="text" placeholder="종목명, 코드, 테마 검색" />
+          <button class="btn primary" id="updateData">지금 업데이트</button>
+          <button class="btn" id="reset">초기화</button>
+        </div>
+      </div>
+      <div class="update-status" id="updateStatus">데이터 상태 확인 중</div>
+
+      <div class="stats">
+        <div class="stat"><span>필터 통과</span><strong id="statCount">0</strong></div>
+        <div class="stat"><span>평균 구름점수</span><strong id="statAvg">0</strong></div>
+        <div class="stat"><span>최고 후보</span><strong id="statTop">-</strong></div>
+        <div class="stat"><span>다음 순환매</span><strong id="statTheme">-</strong></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="rank" style="width:54px;">#</th>
+              <th data-sort="name" style="width:156px;">회사</th>
+              <th data-sort="theme" style="width:112px;">테마</th>
+              <th data-sort="score" style="width:78px;">점수</th>
+              <th data-sort="price">현재가</th>
+              <th data-sort="marketCap">시총</th>
+              <th data-sort="roe">ROE</th>
+              <th data-sort="pbr">PBR</th>
+              <th data-sort="per">PER</th>
+              <th data-sort="debt">부채</th>
+              <th data-sort="salesCagr">5년매출</th>
+              <th data-sort="opCagr">영업이익</th>
+              <th data-sort="drawdown">눌림</th>
+              <th data-sort="obv">OBV</th>
+              <th data-sort="maSetup">이평</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <section class="detail">
+      <div class="panel">
+        <div class="detail-title">
+          <div>
+            <h2 id="dName">종목 선택</h2>
+            <p class="sub" id="dMeta">표에서 후보를 선택하세요.</p>
+          </div>
+          <span class="score" id="dScore">-</span>
+        </div>
+        <div class="bar"><i id="dBar"></i></div>
+      </div>
+
+      <div class="panel">
+        <h3>핵심 지표</h3>
+        <div class="kv" style="margin-top:12px;">
+          <div><span>ROE</span><strong id="dRoe">-</strong></div>
+          <div><span>PER / PBR</span><strong id="dVal">-</strong></div>
+          <div><span>부채비율</span><strong id="dDebt">-</strong></div>
+          <div><span>5년 실적</span><strong id="dGrowth">-</strong></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>구름 체크</h3>
+        <div class="list" id="dChecks"></div>
+      </div>
+
+      <div class="panel">
+        <h3>파이프라인 / 이벤트</h3>
+        <div class="list" id="dEvents"></div>
+      </div>
+
+      <div class="panel">
+        <h3>액션 플랜</h3>
+        <p class="note" id="dAction"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="all_stocks_data.js"></script>
+  <script>
+    const stocks = [
+      { code:"001060", name:"JW중외제약", market:"KOSPI", theme:"바이오헬스", price:30550, roe:17.6, pbr:2.4, per:12.8, debt:63.9, salesCagr:5.0, opTrend:82, drawdown:22, obv:72, maSetup:66, event:90, bigHands:18, note:"에파미뉴라드 통풍 3상 결과, LO 가능성, JW0061/JW2286 파이프라인", action:"29,500원 방어와 OBV 유지 확인. 33,000원 안착 전에는 추격보다 눌림 분할." },
+      { code:"069620", name:"대웅제약", market:"KOSPI", theme:"바이오헬스", price:142000, roe:21.8, pbr:2.2, per:14.1, debt:96, salesCagr:8.1, opTrend:93, drawdown:16, obv:68, maSetup:59, event:84, bigHands:21, note:"펙수클루, 엔블로, 나보타, 베르시포로신 IPF 글로벌 2상", action:"실적 안정성이 가장 깔끔. 눌림 후 20/60일선 수렴 구간을 우선 관찰." },
+      { code:"003090", name:"대웅", market:"KOSPI", theme:"지주/바이오", price:29800, roe:16.1, pbr:0.78, per:7.3, debt:82, salesCagr:8.2, opTrend:76, drawdown:28, obv:65, maSetup:72, event:70, bigHands:26, note:"대웅제약·대웅바이오 가치에 간접 노출. 지주회사 할인 해소 여부", action:"저평가 안정형. 대웅제약 모멘텀 대비 덜 움직인 구간에서 관심." },
+      { code:"326030", name:"SK바이오팜", market:"KOSPI", theme:"바이오헬스", price:98000, roe:39.3, pbr:8.8, per:30.5, debt:45, salesCagr:14.0, opTrend:95, drawdown:18, obv:58, maSetup:54, event:82, bigHands:12, note:"세노바메이트 글로벌 매출, RPT/TPD 신규 파이프라인", action:"턴어라운드는 강하지만 밸류 부담. 급등 구간보다 조정 후 수급 확인." },
+      { code:"214150", name:"클래시스", market:"KOSDAQ", theme:"바이오헬스", price:53900, roe:26.2, pbr:6.35, per:26.8, debt:27.7, salesCagr:21.2, opTrend:92, drawdown:14, obv:61, maSetup:52, event:64, bigHands:10, note:"미용의료기기 글로벌 확장, 소모품 매출 구조", action:"기업은 좋지만 저평가 조건은 약함. 과열 식고 이격 축소될 때만." },
+      { code:"214450", name:"파마리서치", market:"KOSDAQ", theme:"바이오헬스", price:332500, roe:26.9, pbr:5.58, per:23.4, debt:44.2, salesCagr:28.0, opTrend:94, drawdown:12, obv:57, maSetup:48, event:68, bigHands:14, note:"리쥬란/콘쥬란, 의료미용·재생의학 포트폴리오", action:"성장성은 우수하나 이미 많이 반영. 선배님 방식상 깊은 눌림 확인." },
+      { code:"016580", name:"환인제약", market:"KOSPI", theme:"방어 제약", price:18100, roe:13.8, pbr:0.46, per:14.2, debt:18, salesCagr:4.4, opTrend:61, drawdown:21, obv:62, maSetup:69, event:42, bigHands:39, note:"정신신경계 전문 제약, 낮은 PBR과 재무 안정성", action:"성장성은 약하지만 저평가·방어형 후보. 거래량 회복 확인 필요." },
+      { code:"009290", name:"광동제약", market:"KOSPI", theme:"방어 제약", price:7900, roe:7.2, pbr:0.63, per:20.8, debt:57, salesCagr:6.3, opTrend:58, drawdown:19, obv:60, maSetup:63, event:44, bigHands:37, note:"음료/의약품 혼합 포트폴리오, 큰손 지분율 관찰 대상", action:"ROE가 선배님 기준 미달. 기술적 눌림 후보로만 보조 관찰." },
+      { code:"005930", name:"삼성전자", market:"KOSPI", theme:"반도체", price:271500, roe:10.9, pbr:4.24, per:41.4, debt:29.9, salesCagr:8.0, opTrend:87, drawdown:9, obv:43, maSetup:41, event:76, bigHands:8, note:"AI 메모리 사이클 핵심, 외국인 수급 부담", action:"대형 주도주는 추격보다 외국인 매도 진정 확인." },
+      { code:"000660", name:"SK하이닉스", market:"KOSPI", theme:"반도체", price:1654000, roe:44.2, pbr:9.48, per:28.1, debt:46, salesCagr:18.5, opTrend:97, drawdown:8, obv:45, maSetup:38, event:83, bigHands:15, note:"HBM/AI 메모리 주도주", action:"실적은 최고지만 이미 뜨거움. 선배님 스타일상 후발 소부장 우선." },
+      { code:"014680", name:"한솔케미칼", market:"KOSPI", theme:"반도체 소부장", price:288500, roe:14.3, pbr:2.9, per:22.2, debt:35.9, salesCagr:7.8, opTrend:71, drawdown:24, obv:69, maSetup:70, event:66, bigHands:17, note:"반도체 소재, 2차전지 소재 회복 가능성", action:"다음 순환매형 후보. ROE 15 회복 여부와 60일선 돌파 확인." },
+      { code:"036570", name:"엔씨소프트", market:"KOSPI", theme:"게임/콘텐츠", price:198000, roe:3.5, pbr:1.1, per:38, debt:21, salesCagr:-7, opTrend:25, drawdown:47, obv:52, maSetup:58, event:70, bigHands:24, note:"신작 모멘텀과 구조조정 기대", action:"가격은 눌렸지만 실적 기준 미달. 턴어라운드 증거 전까지 보류." },
+      { code:"086790", name:"하나금융지주", market:"KOSPI", theme:"금융/밸류업", price:128800, roe:9.2, pbr:0.78, per:9.1, debt:1378, salesCagr:5.8, opTrend:69, drawdown:10, obv:73, maSetup:62, event:62, bigHands:22, note:"밸류업, 배당, 자사주 소각 기대", action:"금융주는 부채비율 해석 별도 필요. 배당·수급형 후보." },
+      { code:"005380", name:"현대차", market:"KOSPI", theme:"자동차", price:572000, roe:8.4, pbr:1.3, per:16.2, debt:189, salesCagr:9.9, opTrend:63, drawdown:11, obv:50, maSetup:49, event:56, bigHands:13, note:"관세 부담, 주주환원, 전기차 사이클", action:"부채와 이익 둔화 우려. 저평가지만 기술 조건 약함." },
+      { code:"009540", name:"HD한국조선해양", market:"KOSPI", theme:"조선", price:467500, roe:17.8, pbr:2.49, per:15.3, debt:133.9, salesCagr:13.7, opTrend:88, drawdown:10, obv:55, maSetup:45, event:78, bigHands:19, note:"수주잔고, 선가 상승, 조선 순환매", action:"실적은 좋지만 이미 많이 반영. 눌림 깊이 부족하면 보류." },
+      { code:"267250", name:"HD현대", market:"KOSPI", theme:"지주/조선", price:290000, roe:10.3, pbr:2.03, per:23.8, debt:159, salesCagr:11.1, opTrend:75, drawdown:17, obv:66, maSetup:67, event:65, bigHands:18, note:"조선·정유·전력 계열 가치", action:"지주사 할인과 조선 모멘텀 동시 체크. 20/60일선 회복 확인." },
+      { code:"088350", name:"한화생명", market:"KOSPI", theme:"보험/금리", price:4925, roe:6.5, pbr:0.27, per:6.7, debt:974, salesCagr:7.2, opTrend:64, drawdown:26, obv:71, maSetup:74, event:61, bigHands:24, note:"금리 상승, 저PBR, 밸류업 후보", action:"보험업 부채비율은 별도 해석. 기술적 눌림 점수는 좋음." },
+      { code:"138040", name:"메리츠금융지주", market:"KOSPI", theme:"금융/밸류업", price:113200, roe:22.5, pbr:1.85, per:8.9, debt:1103, salesCagr:12.4, opTrend:86, drawdown:13, obv:67, maSetup:55, event:73, bigHands:18, note:"자사주·주주환원, 높은 ROE", action:"금융주 중 품질 우수. 눌림과 배당락 변동성 확인." },
+      { code:"071050", name:"한국금융지주", market:"KOSPI", theme:"증권/밸류업", price:276000, roe:18.7, pbr:1.34, per:8.4, debt:1025, salesCagr:10.8, opTrend:84, drawdown:15, obv:70, maSetup:68, event:69, bigHands:20, note:"증시 거래대금, IB 회복, 밸류업", action:"증권 순환매 후보. 시장 급락 후 거래대금 회복 시 관심." },
+      { code:"011200", name:"HMM", market:"KOSPI", theme:"해운", price:20950, roe:6.9, pbr:0.74, per:10.7, debt:26.3, salesCagr:2.8, opTrend:48, drawdown:32, obv:64, maSetup:60, event:58, bigHands:42, note:"해운 운임, 지배구조, 큰손 지분율", action:"저평가와 눌림은 있으나 실적 추세 약함. 이벤트형 관찰." }
+    ];
+
+    stocks.push(
+      { code:"010140", name:"삼성중공업", market:"KOSPI", theme:"조선", price:33700, roe:13.7, pbr:6.94, per:54.4, debt:265, salesCagr:12.8, opTrend:82, drawdown:14, obv:58, maSetup:51, event:74, bigHands:16, note:"LNG선, 해양플랜트, 조선 업황 회복", action:"실적 회복은 좋지만 부채와 밸류 부담. 조정 후만 관찰." },
+      { code:"042660", name:"한화오션", market:"KOSPI", theme:"조선", price:129900, roe:22.6, pbr:6.45, per:32.0, debt:226, salesCagr:19.0, opTrend:86, drawdown:17, obv:63, maSetup:57, event:76, bigHands:17, note:"방산·상선·해양 동시 모멘텀", action:"성장성은 강하지만 이미 많이 반영. 눌림 폭 확인." },
+      { code:"329180", name:"HD현대중공업", market:"KOSPI", theme:"조선", price:693000, roe:18.8, pbr:7.79, per:44.1, debt:180, salesCagr:17.4, opTrend:89, drawdown:11, obv:54, maSetup:46, event:78, bigHands:15, note:"고선가 수주잔고, 엔진·상선 사이클", action:"좋은 기업이나 추격 구간. 선배님 기준은 깊은 눌림 대기." },
+      { code:"064350", name:"현대로템", market:"KOSPI", theme:"방산/철도", price:235000, roe:30.1, pbr:8.33, per:33.3, debt:206, salesCagr:15.0, opTrend:90, drawdown:13, obv:59, maSetup:48, event:79, bigHands:13, note:"K2 전차, 폴란드 수출, 철도", action:"실적 모멘텀 강하지만 과열 부담. 조정 확인." },
+      { code:"012450", name:"한화에어로스페이스", market:"KOSPI", theme:"방산", price:1317000, roe:19.1, pbr:7.0, per:46.1, debt:221, salesCagr:23.0, opTrend:92, drawdown:12, obv:52, maSetup:42, event:84, bigHands:14, note:"K9, 천무, 항공엔진, 우주", action:"장기 성장성은 강하나 현재는 뜨거운 테마. 후발주 우선." },
+      { code:"079550", name:"LIG넥스원", market:"KOSPI", theme:"방산", price:866000, roe:19.2, pbr:13.23, per:75.2, debt:446, salesCagr:13.4, opTrend:86, drawdown:10, obv:48, maSetup:40, event:81, bigHands:15, note:"유도무기, 수출, 방공체계", action:"모멘텀은 좋지만 밸류 부담. 기준상 보류에 가깝습니다." },
+      { code:"267260", name:"HD현대일렉트릭", market:"KOSPI", theme:"전력기기", price:1420000, roe:41.5, pbr:25.19, per:69.9, debt:135, salesCagr:24.5, opTrend:95, drawdown:9, obv:50, maSetup:38, event:82, bigHands:12, note:"변압기, 전력망, AI 전력 수요", action:"최고 실적주지만 이미 많이 올랐습니다. 선배님 방식상 추격 제외." },
+      { code:"010120", name:"LS ELECTRIC", market:"KOSPI", theme:"전력기기", price:318500, roe:14.7, pbr:22.88, per:166.7, debt:131, salesCagr:12.5, opTrend:82, drawdown:18, obv:57, maSetup:52, event:75, bigHands:12, note:"전력기기, 자동화, 북미 전력망", action:"테마는 좋지만 밸류가 높아 후발 저평가를 찾는 게 낫습니다." },
+      { code:"103590", name:"일진전기", market:"KOSPI", theme:"전력기기", price:31200, roe:15.8, pbr:2.8, per:21.5, debt:148, salesCagr:10.1, opTrend:74, drawdown:27, obv:69, maSetup:71, event:70, bigHands:20, note:"전선·전력기기, 전력망 투자", action:"테마 후발과 눌림 조건이 괜찮습니다. 거래량 회복 확인." },
+      { code:"006260", name:"LS", market:"KOSPI", theme:"지주/전력", price:507000, roe:5.6, pbr:2.77, per:59.9, debt:225, salesCagr:9.7, opTrend:69, drawdown:20, obv:62, maSetup:66, event:66, bigHands:21, note:"전선, 전력, 구리, 지주사 할인", action:"직접 성장주보다 지주 할인 관점. ROE 기준은 미달." },
+      { code:"005490", name:"POSCO홀딩스", market:"KOSPI", theme:"철강/2차전지", price:535000, roe:1.2, pbr:0.73, per:66.2, debt:68.6, salesCagr:4.9, opTrend:41, drawdown:31, obv:56, maSetup:61, event:68, bigHands:18, note:"철강 저평가, 리튬·2차전지 소재", action:"저PBR은 좋지만 실적 회복 확인 필요. 기술 반등 후보." },
+      { code:"010130", name:"고려아연", market:"KOSPI", theme:"비철/지배구조", price:1560000, roe:8.5, pbr:2.91, per:40.5, debt:82, salesCagr:6.5, opTrend:58, drawdown:23, obv:70, maSetup:65, event:76, bigHands:53, note:"지배구조, 자사주, 비철금속", action:"큰손·지배구조 이벤트형. 실적보다 수급 이벤트가 핵심." },
+      { code:"051910", name:"LG화학", market:"KOSPI", theme:"화학/배터리", price:425000, roe:-5.5, pbr:1.01, per:38, debt:115, salesCagr:2.8, opTrend:45, drawdown:39, obv:55, maSetup:62, event:62, bigHands:17, note:"화학 업황 회복, 배터리 소재", action:"가격은 눌렸지만 ROE 회복 전까지 보수적." },
+      { code:"096770", name:"SK이노베이션", market:"KOSPI", theme:"정유/화학", price:137800, roe:-14.4, pbr:1.06, per:42, debt:190, salesCagr:5.5, opTrend:52, drawdown:36, obv:58, maSetup:64, event:64, bigHands:18, note:"정유 업황, 배터리 적자 축소", action:"턴어라운드 후보이나 재무 부담. 확인 후 접근." },
+      { code:"011780", name:"금호석유", market:"KOSPI", theme:"화학", price:131800, roe:4.7, pbr:0.54, per:13.4, debt:35.7, salesCagr:-1.0, opTrend:50, drawdown:28, obv:60, maSetup:66, event:54, bigHands:16, note:"합성고무, 화학 업황 회복", action:"저평가 방어형. 업황 회복 신호가 필요합니다." },
+      { code:"011170", name:"롯데케미칼", market:"KOSPI", theme:"화학", price:100400, roe:-15.1, pbr:0.34, per:40, debt:76.5, salesCagr:-2.2, opTrend:28, drawdown:43, obv:51, maSetup:58, event:57, bigHands:14, note:"화학 장기 불황 후 턴어라운드 기대", action:"싸지만 실적 훼손 큼. 선취매는 아주 작은 비중만." },
+      { code:"105560", name:"KB금융", market:"KOSPI", theme:"금융/밸류업", price:161200, roe:10.0, pbr:0.98, per:10.7, debt:1212, salesCagr:6.0, opTrend:72, drawdown:9, obv:68, maSetup:59, event:67, bigHands:20, note:"밸류업, 자사주, 배당", action:"금융주 부채비율은 별도 해석. 배당·자사주 관점." },
+      { code:"055550", name:"신한지주", market:"KOSPI", theme:"금융/밸류업", price:98900, roe:8.7, pbr:0.81, per:9.8, debt:1202, salesCagr:5.2, opTrend:68, drawdown:12, obv:66, maSetup:61, event:64, bigHands:19, note:"은행 밸류업, 배당", action:"저평가와 수급은 괜찮지만 ROE 개선 확인." },
+      { code:"316140", name:"우리금융지주", market:"KOSPI", theme:"금융/밸류업", price:33200, roe:8.9, pbr:0.68, per:7.9, debt:1489, salesCagr:5.5, opTrend:66, drawdown:14, obv:71, maSetup:70, event:65, bigHands:22, note:"저PBR, 배당, 밸류업", action:"기술 점수 좋음. 금융주 내 순환매 후보." },
+      { code:"024110", name:"기업은행", market:"KOSPI", theme:"금융/밸류업", price:21750, roe:7.7, pbr:0.48, per:6.4, debt:1259, salesCagr:4.4, opTrend:62, drawdown:11, obv:69, maSetup:68, event:60, bigHands:18, note:"고배당, 정책은행, 저PBR", action:"공격 성장형은 아니지만 방어·배당형 후보." },
+      { code:"032830", name:"삼성생명", market:"KOSPI", theme:"보험/금리", price:300000, roe:5.0, pbr:0.86, per:26.1, debt:441, salesCagr:3.2, opTrend:55, drawdown:17, obv:64, maSetup:60, event:64, bigHands:21, note:"금리, 삼성전자 지분, 자본정책", action:"저평가 자산주 성격. 수익성 기준은 약함." },
+      { code:"000810", name:"삼성화재", market:"KOSPI", theme:"보험/금리", price:490000, roe:11.0, pbr:0.98, per:12.0, debt:353, salesCagr:6.1, opTrend:74, drawdown:13, obv:66, maSetup:63, event:62, bigHands:20, note:"보험 손익, 자사주, 배당", action:"방어형 품질주. 큰 수익보다 안정형 후보." },
+      { code:"030200", name:"KT", market:"KOSPI", theme:"통신/배당", price:93200, roe:3.3, pbr:1.54, per:49.0, debt:132, salesCagr:3.0, opTrend:55, drawdown:10, obv:65, maSetup:62, event:61, bigHands:43, note:"배당, 자사주, 통신 방어주", action:"큰손 지분은 흥미롭지만 수익성 기준 약함." },
+      { code:"017670", name:"SK텔레콤", market:"KOSPI", theme:"통신/AI", price:93200, roe:3.3, pbr:1.54, per:49.0, debt:132, salesCagr:3.0, opTrend:57, drawdown:9, obv:62, maSetup:60, event:63, bigHands:18, note:"AI 데이터센터, 배당", action:"방어형. 선배님 고성장 후보로는 약함." },
+      { code:"035420", name:"NAVER", market:"KOSPI", theme:"AI/플랫폼", price:207500, roe:7.4, pbr:1.13, per:16.8, debt:41.9, salesCagr:9.8, opTrend:66, drawdown:25, obv:63, maSetup:68, event:70, bigHands:19, note:"AI, 커머스, 광고 회복", action:"저평가 플랫폼 후보. 실적 회복과 60일선 회복 확인." },
+      { code:"035720", name:"카카오", market:"KOSPI", theme:"AI/플랫폼", price:45250, roe:4.6, pbr:1.77, per:40.8, debt:82.5, salesCagr:5.4, opTrend:44, drawdown:34, obv:55, maSetup:61, event:66, bigHands:17, note:"구조조정, AI, 플랫폼 회복", action:"가격은 눌렸지만 실적 신뢰 회복 전까지 보조 관찰." },
+      { code:"259960", name:"크래프톤", market:"KOSPI", theme:"게임/콘텐츠", price:295000, roe:13.2, pbr:2.4, per:18.0, debt:20, salesCagr:7.0, opTrend:72, drawdown:18, obv:61, maSetup:59, event:65, bigHands:15, note:"PUBG, 신작, 글로벌 게임", action:"재무는 양호. 신작 모멘텀과 눌림 확인." },
+      { code:"251270", name:"넷마블", market:"KOSPI", theme:"게임/콘텐츠", price:47100, roe:4.2, pbr:0.71, per:18.0, debt:47.4, salesCagr:2.0, opTrend:48, drawdown:29, obv:59, maSetup:64, event:62, bigHands:44, note:"신작, 지분가치, 턴어라운드", action:"저PBR 턴어라운드 후보. 실적 확인 전까지 보수적." },
+      { code:"039490", name:"키움증권", market:"KOSPI", theme:"증권/밸류업", price:215000, roe:17.0, pbr:1.1, per:7.8, debt:830, salesCagr:10.0, opTrend:82, drawdown:12, obv:70, maSetup:69, event:66, bigHands:19, note:"거래대금 증가, 리테일 증권", action:"증권 순환매 때 관심. 금융주 부채비율은 별도 해석." },
+      { code:"001450", name:"현대해상", market:"KOSPI", theme:"보험/금리", price:42000, roe:13.5, pbr:0.75, per:8.2, debt:620, salesCagr:6.5, opTrend:75, drawdown:16, obv:68, maSetup:66, event:61, bigHands:18, note:"손해보험, 배당, 금리", action:"방어형 저평가 후보. ROE 15 회복 확인." },
+      { code:"003230", name:"삼양식품", market:"KOSPI", theme:"음식료/수출", price:1320000, roe:28.0, pbr:8.0, per:32.0, debt:70, salesCagr:24.0, opTrend:94, drawdown:14, obv:56, maSetup:50, event:76, bigHands:13, note:"불닭 수출, K푸드", action:"성장성은 좋지만 가격 부담. 후발 음식료 후보가 더 적합." },
+      { code:"097950", name:"CJ제일제당", market:"KOSPI", theme:"음식료/바이오", price:231500, roe:-7.7, pbr:0.53, per:38, debt:158, salesCagr:3.5, opTrend:49, drawdown:25, obv:58, maSetup:62, event:59, bigHands:16, note:"식품, 바이오, 원가 안정", action:"싸지만 실적 회복 확인 필요." },
+      { code:"051900", name:"LG생활건강", market:"KOSPI", theme:"화장품/중국", price:275000, roe:-1.8, pbr:0.85, per:38, debt:23.3, salesCagr:-5.0, opTrend:31, drawdown:41, obv:54, maSetup:60, event:57, bigHands:15, note:"중국 소비 회복, 화장품 턴어라운드", action:"가격은 많이 눌렸지만 실적 추세가 아직 약함." },
+      { code:"090430", name:"아모레퍼시픽", market:"KOSPI", theme:"화장품/중국", price:142000, roe:5.0, pbr:1.8, per:35.0, debt:30, salesCagr:-1.0, opTrend:44, drawdown:33, obv:59, maSetup:64, event:60, bigHands:17, note:"중국·면세·북미 회복", action:"턴어라운드 확인형. OBV 유지 시 관찰." },
+      { code:"161890", name:"한국콜마", market:"KOSPI", theme:"화장품 ODM", price:86000, roe:14.8, pbr:2.2, per:19.0, debt:120, salesCagr:11.0, opTrend:78, drawdown:18, obv:66, maSetup:67, event:64, bigHands:19, note:"ODM, 수출 화장품, 실적 회복", action:"ROE 15 근접. 눌림 후 정배열 전환 후보." },
+      { code:"192820", name:"코스맥스", market:"KOSPI", theme:"화장품 ODM", price:180000, roe:18.0, pbr:3.4, per:22.0, debt:150, salesCagr:13.0, opTrend:81, drawdown:17, obv:64, maSetup:63, event:65, bigHands:18, note:"글로벌 ODM, K뷰티 수출", action:"실적은 좋음. PBR 부담만 확인." },
+      { code:"145020", name:"휴젤", market:"KOSDAQ", theme:"바이오헬스", price:320000, roe:15.5, pbr:3.0, per:20.0, debt:20, salesCagr:12.0, opTrend:80, drawdown:16, obv:62, maSetup:58, event:70, bigHands:16, note:"톡신, 필러, 글로벌 허가", action:"품질은 좋지만 가격 매력은 중간. 눌림 확인." },
+      { code:"086900", name:"메디톡스", market:"KOSDAQ", theme:"바이오헬스", price:170000, roe:8.0, pbr:2.5, per:30.0, debt:60, salesCagr:4.0, opTrend:55, drawdown:35, obv:61, maSetup:66, event:70, bigHands:18, note:"톡신 소송, 신제품, 글로벌", action:"이벤트형. 실적보다 법적·허가 이슈가 큼." },
+      { code:"039200", name:"오스코텍", market:"KOSDAQ", theme:"바이오헬스", price:28000, roe:-12.0, pbr:5.0, per:90.0, debt:35, salesCagr:15.0, opTrend:35, drawdown:38, obv:63, maSetup:70, event:78, bigHands:20, note:"렉라자 로열티, 신약 파이프라인", action:"재무 기준은 미달이지만 이벤트형 바이오 후보." },
+      { code:"196170", name:"알테오젠", market:"KOSDAQ", theme:"바이오헬스", price:356500, roe:39.4, pbr:43.2, per:135.4, debt:53.8, salesCagr:30.0, opTrend:88, drawdown:12, obv:49, maSetup:37, event:86, bigHands:17, note:"SC 제형 플랫폼, 글로벌 계약", action:"최고 모멘텀이나 너무 뜨거움. 선배님 기준 추격 제외." },
+      { code:"141080", name:"리가켐바이오", market:"KOSDAQ", theme:"바이오헬스", price:145000, roe:-5.0, pbr:8.0, per:80.0, debt:35, salesCagr:20.0, opTrend:42, drawdown:24, obv:57, maSetup:60, event:82, bigHands:18, note:"ADC 플랫폼, 기술이전", action:"파이프라인형. 재무 기준보다 이벤트 중심." },
+      { code:"298380", name:"에이비엘바이오", market:"KOSDAQ", theme:"바이오헬스", price:52000, roe:-8.0, pbr:7.0, per:80.0, debt:28, salesCagr:18.0, opTrend:39, drawdown:27, obv:59, maSetup:62, event:80, bigHands:17, note:"이중항체, 기술이전, 임상", action:"이벤트형 바이오. 선배님 핵심 재무 기준은 미달." },
+      { code:"068270", name:"셀트리온", market:"KOSPI", theme:"바이오헬스", price:202500, roe:5.9, pbr:2.57, per:45.5, debt:28.7, salesCagr:9.0, opTrend:65, drawdown:18, obv:60, maSetup:58, event:72, bigHands:16, note:"바이오시밀러, 신약, 합병 효과", action:"안정성은 있으나 ROE 기준 약함. 실적 개선 확인." },
+      { code:"207940", name:"삼성바이오로직스", market:"KOSPI", theme:"바이오헬스", price:1468000, roe:19.4, pbr:9.12, per:55.3, debt:48.4, salesCagr:20.0, opTrend:93, drawdown:9, obv:51, maSetup:41, event:78, bigHands:13, note:"CDMO 글로벌 CAPA", action:"품질은 최고지만 저평가 조건 미달. 눌림 대기." },
+      { code:"006280", name:"녹십자", market:"KOSPI", theme:"바이오헬스", price:168000, roe:3.0, pbr:1.3, per:42.0, debt:65, salesCagr:6.0, opTrend:54, drawdown:30, obv:67, maSetup:72, event:66, bigHands:18, note:"혈액제제, 백신, 미국 진출", action:"기술적 눌림은 좋지만 ROE 회복 확인 필요." },
+      { code:"185750", name:"종근당", market:"KOSPI", theme:"바이오헬스", price:118000, roe:14.0, pbr:1.5, per:15.0, debt:45, salesCagr:7.0, opTrend:72, drawdown:22, obv:66, maSetup:68, event:62, bigHands:17, note:"전문의약품, 신약 후보", action:"선배님 기준에 꽤 근접. ROE 15 회복 확인." },
+      { code:"128940", name:"한미약품", market:"KOSPI", theme:"바이오헬스", price:310000, roe:13.5, pbr:3.2, per:28.0, debt:95, salesCagr:8.0, opTrend:74, drawdown:20, obv:62, maSetup:61, event:76, bigHands:16, note:"비만·대사질환, 기술수출 기대", action:"파이프라인은 좋지만 밸류와 ROE 확인." },
+      { code:"000100", name:"유한양행", market:"KOSPI", theme:"바이오헬스", price:130000, roe:12.0, pbr:2.4, per:33.0, debt:35, salesCagr:8.5, opTrend:70, drawdown:17, obv:63, maSetup:60, event:78, bigHands:17, note:"렉라자, 글로벌 매출, R&D", action:"이벤트와 실적 동시 확인. 눌림에서 관심." },
+      { code:"005250", name:"녹십자홀딩스", market:"KOSPI", theme:"지주/바이오", price:18000, roe:4.0, pbr:0.55, per:20.0, debt:55, salesCagr:4.5, opTrend:50, drawdown:34, obv:62, maSetup:66, event:55, bigHands:22, note:"녹십자 그룹 지주사 할인", action:"저평가 지주형. 직접 파이프라인 노출은 약함." },
+      { code:"011210", name:"현대위아", market:"KOSPI", theme:"자동차/방산", price:72000, roe:7.0, pbr:0.75, per:13.0, debt:85, salesCagr:5.0, opTrend:58, drawdown:26, obv:61, maSetup:65, event:58, bigHands:17, note:"자동차 부품, 방산, 기계", action:"저평가와 눌림은 있으나 성장성 확인 필요." },
+      { code:"012330", name:"현대모비스", market:"KOSPI", theme:"자동차", price:441500, roe:7.7, pbr:0.80, per:11.1, debt:43, salesCagr:6.5, opTrend:62, drawdown:20, obv:60, maSetup:62, event:59, bigHands:16, note:"부품, 전동화, 자사주", action:"저평가 대형주. 강한 모멘텀은 부족." },
+      { code:"086280", name:"현대글로비스", market:"KOSPI", theme:"물류/자동차", price:230500, roe:18.1, pbr:1.67, per:10.0, debt:78.9, salesCagr:9.0, opTrend:78, drawdown:15, obv:67, maSetup:66, event:64, bigHands:18, note:"물류, 해운, 그룹 지배구조", action:"선배님 지표에 잘 맞는 편. 눌림 후 관심." },
+      { code:"047050", name:"포스코인터내셔널", market:"KOSPI", theme:"상사/에너지", price:72000, roe:13.0, pbr:1.6, per:14.0, debt:150, salesCagr:8.0, opTrend:72, drawdown:24, obv:64, maSetup:66, event:66, bigHands:17, note:"LNG, 상사, 에너지", action:"다음 순환매 후보. ROE 15 근접 확인." },
+      { code:"000880", name:"한화", market:"KOSPI", theme:"지주/방산", price:58000, roe:8.5, pbr:0.95, per:12.0, debt:210, salesCagr:10.0, opTrend:69, drawdown:22, obv:63, maSetup:65, event:70, bigHands:18, note:"방산·금융·에너지 지주 가치", action:"방산 직접주보다 덜 오른 지주 할인 후보." },
+      { code:"034730", name:"SK", market:"KOSPI", theme:"지주/AI", price:543000, roe:6.4, pbr:1.19, per:24.8, debt:149, salesCagr:7.0, opTrend:58, drawdown:27, obv:60, maSetup:62, event:62, bigHands:16, note:"반도체·바이오·에너지 지주 가치", action:"저평가 지주형. 촉매 부족 여부 확인." },
+      { code:"003550", name:"LG", market:"KOSPI", theme:"지주", price:104600, roe:2.6, pbr:0.56, per:22.6, debt:12, salesCagr:3.0, opTrend:50, drawdown:18, obv:59, maSetup:61, event:52, bigHands:18, note:"LG그룹 지주, 순자산 할인", action:"싸지만 성장 모멘텀 약함. 자사주/배당 이벤트 필요." },
+      { code:"028260", name:"삼성물산", market:"KOSPI", theme:"지주/상사", price:405000, roe:6.0, pbr:1.33, per:28.6, debt:50.5, salesCagr:5.4, opTrend:60, drawdown:13, obv:61, maSetup:59, event:66, bigHands:18, note:"삼성그룹 지배구조, 자사주, 상사·건설", action:"지배구조 이벤트형. 실적 성장성은 중간." },
+      { code:"047810", name:"한국항공우주", market:"KOSPI", theme:"방산/항공", price:171800, roe:10.5, pbr:9.15, per:90.1, debt:447, salesCagr:12.0, opTrend:78, drawdown:18, obv:58, maSetup:55, event:78, bigHands:16, note:"전투기, 수리온, 수출", action:"테마는 좋지만 재무·밸류 부담. 후발주 우선." },
+      { code:"078930", name:"GS", market:"KOSPI", theme:"지주/에너지", price:62000, roe:9.0, pbr:0.52, per:6.8, debt:120, salesCagr:4.5, opTrend:61, drawdown:20, obv:62, maSetup:63, event:57, bigHands:18, note:"정유·에너지 지주, 배당", action:"저평가 배당형. 강한 성장 촉매는 부족." },
+      { code:"006360", name:"GS건설", market:"KOSPI", theme:"건설", price:39350, roe:2.0, pbr:0.70, per:36.0, debt:234, salesCagr:5.0, opTrend:38, drawdown:30, obv:56, maSetup:60, event:54, bigHands:15, note:"건설 턴어라운드, 주택 리스크", action:"싸지만 리스크 큼. 실적 확인 전 보수적." },
+      { code:"000720", name:"현대건설", market:"KOSPI", theme:"건설/원전", price:167400, roe:4.6, pbr:2.28, per:50.4, debt:175, salesCagr:10.0, opTrend:52, drawdown:18, obv:58, maSetup:57, event:62, bigHands:14, note:"원전, 해외수주, 건설", action:"모멘텀은 있으나 수익성 회복 확인." },
+      { code:"006400", name:"삼성SDI", market:"KOSPI", theme:"2차전지", price:694000, roe:-3.2, pbr:2.55, per:52.3, debt:79, salesCagr:6.0, opTrend:35, drawdown:40, obv:52, maSetup:60, event:58, bigHands:17, note:"배터리 업황 회복, ESS", action:"가격은 눌렸지만 실적 회복 전까지 관찰." },
+      { code:"373220", name:"LG에너지솔루션", market:"KOSPI", theme:"2차전지", price:483000, roe:-5.2, pbr:5.59, per:150.0, debt:129, salesCagr:7.0, opTrend:33, drawdown:37, obv:50, maSetup:55, event:60, bigHands:15, note:"배터리, 북미 보조금, ESS", action:"업황 회복 확인 전까지 선취매는 신중." },
+      { code:"247540", name:"에코프로비엠", market:"KOSDAQ", theme:"2차전지", price:235500, roe:2.3, pbr:13.32, per:584.4, debt:142, salesCagr:8.0, opTrend:29, drawdown:45, obv:51, maSetup:58, event:60, bigHands:16, note:"양극재, 업황 턴어라운드", action:"가격 눌림은 크지만 실적 기준 미달." },
+      { code:"278470", name:"에이피알", market:"KOSPI", theme:"화장품/미용기기", price:245000, roe:30.0, pbr:7.0, per:28.0, debt:40, salesCagr:30.0, opTrend:91, drawdown:16, obv:60, maSetup:56, event:70, bigHands:13, note:"뷰티 디바이스, 화장품 수출", action:"성장성 좋지만 밸류 부담. 눌림 확인." },
+      { code:"336260", name:"두산퓨얼셀", market:"KOSPI", theme:"수소/에너지", price:24000, roe:-2.0, pbr:2.0, per:80.0, debt:85, salesCagr:5.0, opTrend:36, drawdown:42, obv:55, maSetup:63, event:60, bigHands:14, note:"수소연료전지, 정책 기대", action:"테마형. 실적 확인 전까지 비중 작게." },
+      { code:"034020", name:"두산에너빌리티", market:"KOSPI", theme:"원전/전력", price:136400, roe:1.1, pbr:11.22, per:1033.3, debt:129, salesCagr:9.0, opTrend:58, drawdown:21, obv:60, maSetup:59, event:78, bigHands:14, note:"원전, 가스터빈, 전력 인프라", action:"정책 모멘텀은 강하지만 밸류는 부담." }
+    );
+
+    const detailedByCode = new Map(stocks.map(s => [s.code, s]));
+    const krxUniverse = Array.isArray(window.KRX_ALL_STOCKS) ? window.KRX_ALL_STOCKS : [];
+    krxUniverse.forEach(s => {
+      if (!detailedByCode.has(s.code)) stocks.push(s);
+    });
+
+    const controls = ["market","theme","themeSearch","onlyScored","minRoe","maxPbr","maxPer","maxDebt","minObv","minMa","minDrawdown","search","wQuality","wValue","wGrowth","wTechnical","wEvent"];
+    let sortKey = "score";
+    let sortDir = -1;
+    let selectedCode = stocks[0].code;
+
+    const $ = id => document.getElementById(id);
+    const has = n => Number.isFinite(n);
+    const fmt = n => has(n) ? n.toLocaleString("ko-KR") : "-";
+    const pct = n => has(n) ? `${n.toFixed(1)}%` : "-";
+    const num = n => has(n) ? n : null;
+    const display = (n, digits = 1) => has(n) ? n.toFixed(digits) : "-";
+
+    function clamp(n, min, max) {
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function weights() {
+      const keys = ["wQuality","wValue","wGrowth","wTechnical","wEvent"];
+      const raw = Object.fromEntries(keys.map(k => [k, Number($(k).value) || 0]));
+      const sum = Object.values(raw).reduce((a, b) => a + b, 0) || 1;
+      return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, v / sum]));
+    }
+
+    function scoreStock(s) {
+      const available = [s.roe, s.per, s.pbr, s.debt, s.salesCagr, s.opCagr, s.opTrend, s.drawdown, s.obv, s.maSetup, s.event, s.bigHands].filter(has).length;
+      if (available < 2 && !has(s.price)) return null;
+      const w = weights();
+      const roeScore = has(s.roe) ? clamp((s.roe / 25) * 100, 0, 100) : 50;
+      const debtScore = has(s.debt) ? clamp((180 - s.debt) / 180 * 100, 0, 100) : 50;
+      const pbrScore = has(s.pbr) ? clamp((3.2 - s.pbr) / 3.2 * 100, 0, 100) : 50;
+      const perScore = has(s.per) ? clamp((35 - s.per) / 35 * 100, 0, 100) : 50;
+      const salesScore = has(s.salesCagr) ? clamp((s.salesCagr + 5) / 25 * 100, 0, 100) : 50;
+      const opCagr = has(s.opCagr) ? s.opCagr : s.opTrend;
+      const opScore = has(opCagr) ? clamp((opCagr + 10) / 40 * 100, 0, 100) : 50;
+      const obvScore = has(s.obv) ? s.obv : 50;
+      const maScore = has(s.maSetup) ? s.maSetup : 50;
+      const drawScore = has(s.drawdown) ? clamp(s.drawdown / 35 * 100, 0, 100) : 50;
+      const eventScore = has(s.event) ? s.event : 50;
+      const handsScore = has(s.bigHands) ? clamp(s.bigHands / 40 * 100, 0, 100) : 50;
+      const quality = roeScore * 0.65 + debtScore * 0.35;
+      const value = pbrScore * 0.55 + perScore * 0.45;
+      const growth = salesScore * 0.45 + opScore * 0.55;
+      const technical = obvScore * 0.38 + maScore * 0.42 + drawScore * 0.20;
+      const event = eventScore * 0.75 + handsScore * 0.25;
+      return Math.round(
+        quality * w.wQuality +
+        value * w.wValue +
+        growth * w.wGrowth +
+        technical * w.wTechnical +
+        event * w.wEvent
+      );
+    }
+
+    function enriched() {
+      return stocks.map(s => ({ ...s, score: scoreStock(s) }));
+    }
+
+    function filtered() {
+      const q = $("search").value.trim().toLowerCase();
+      const tq = $("themeSearch").value.trim().toLowerCase();
+      const market = $("market").value;
+      const theme = $("theme").value;
+      return enriched().filter(s => {
+        if (market !== "ALL" && s.market !== market) return false;
+        if (theme !== "ALL" && s.theme !== theme) return false;
+        if (tq && !(`${s.theme} ${s.industry || ""} ${s.product || ""}`.toLowerCase().includes(tq))) return false;
+        if ($("onlyScored").checked && [s.pbr, s.debt, s.salesCagr, s.obv, s.maSetup].some(v => !has(v))) return false;
+        if (has(s.roe) && s.roe < Number($("minRoe").value)) return false;
+        if (has(s.pbr) && s.pbr > Number($("maxPbr").value)) return false;
+        if (has(s.per) && s.per > Number($("maxPer").value)) return false;
+        if (has(s.debt) && s.debt > Number($("maxDebt").value) && !s.theme.includes("금융") && !s.theme.includes("보험")) return false;
+        if (has(s.obv) && s.obv < Number($("minObv").value)) return false;
+        if (has(s.maSetup) && s.maSetup < Number($("minMa").value)) return false;
+        if (has(s.drawdown) && s.drawdown < Number($("minDrawdown").value)) return false;
+        if (q && !(`${s.name} ${s.code} ${s.theme} ${s.industry || ""} ${s.product || ""}`.toLowerCase().includes(q))) return false;
+        return true;
+      }).sort((a, b) => {
+        const av = a[sortKey], bv = b[sortKey];
+        if (!has(av) && has(bv)) return 1;
+        if (has(av) && !has(bv)) return -1;
+        if (!has(av) && !has(bv)) return a.name.localeCompare(b.name, "ko");
+        if (typeof av === "string") return av.localeCompare(bv, "ko") * sortDir;
+        return (av - bv) * sortDir;
+      });
+    }
+
+    function renderTable() {
+      $("obvLabel").textContent = $("minObv").value;
+      $("maLabel").textContent = $("minMa").value;
+      const rows = filtered();
+      const tbody = $("tbody");
+      tbody.innerHTML = "";
+      rows.forEach((s, i) => {
+        const tr = document.createElement("tr");
+        if (s.code === selectedCode) tr.classList.add("active");
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td><div class="name">${s.name}</div><div class="code">${s.code} · ${s.market}</div></td>
+          <td><span class="chip">${s.theme}</span></td>
+          <td><span class="score">${has(s.score) ? s.score : "-"}</span></td>
+          <td>${fmt(s.price)}</td>
+          <td>${fmt(s.marketCap)}</td>
+          <td class="${has(s.roe) ? (s.roe >= 15 ? "good" : "bad") : ""}">${pct(s.roe)}</td>
+          <td>${display(s.pbr, 2)}</td>
+          <td>${display(s.per, 1)}</td>
+          <td>${pct(s.debt)}</td>
+          <td class="${has(s.salesCagr) ? (s.salesCagr > 5 ? "good" : "bad") : ""}">${pct(s.salesCagr)}</td>
+          <td>${pct(has(s.opCagr) ? s.opCagr : s.opTrend)}</td>
+          <td class="blue">${pct(s.drawdown)}</td>
+          <td>${fmt(s.obv)}</td>
+          <td>${fmt(s.maSetup)}</td>
+        `;
+        tr.addEventListener("click", () => {
+          selectedCode = s.code;
+          render();
+        });
+        tbody.appendChild(tr);
+      });
+
+      $("statCount").textContent = rows.length;
+      const scored = rows.filter(s => has(s.score));
+      $("statAvg").textContent = scored.length ? Math.round(scored.reduce((a, s) => a + s.score, 0) / scored.length) : "-";
+      $("statTop").textContent = scored[0]?.name || rows[0]?.name || "-";
+      $("statTheme").textContent = rows[0]?.theme || "-";
+
+      if (!rows.some(s => s.code === selectedCode) && rows[0]) selectedCode = rows[0].code;
+      renderDetail(rows.find(s => s.code === selectedCode) || rows[0] || enriched()[0]);
+    }
+
+    function renderDetail(s) {
+      if (!s) return;
+      $("dName").textContent = s.name;
+      $("dMeta").textContent = `${s.code} · ${s.market} · ${s.theme} · ${fmt(s.price)}원`;
+      $("dScore").textContent = has(s.score) ? s.score : "-";
+      $("dBar").style.width = `${has(s.score) ? s.score : 0}%`;
+      $("dRoe").textContent = pct(s.roe);
+      $("dVal").textContent = `${display(s.per, 1)} / ${display(s.pbr, 2)}`;
+      $("dDebt").textContent = pct(s.debt);
+      $("dGrowth").textContent = `매출 ${pct(s.salesCagr)} · 영업이익 ${pct(has(s.opCagr) ? s.opCagr : s.opTrend)}`;
+
+      const isFull = [s.pbr, s.debt, s.salesCagr, s.obv, s.maSetup].every(has);
+      const checks = has(s.score) ? [
+        isFull ? "정밀 지표가 모두 있어 구름점수 계산 신뢰도가 높습니다." : "현재가, 시총, PER, ROE 중심의 부분 점수입니다. PBR·부채·5년 실적·OBV는 보강 필요합니다.",
+        s.roe >= 15 ? "ROE 15% 이상으로 선배님 수익성 기준 통과" : "ROE 기준은 미달, 턴어라운드 증거 필요",
+        has(s.pbr) ? (s.pbr <= 1.2 || s.per <= 12 ? "밸류에이션 저평가 구간으로 볼 여지 있음" : "밸류에이션은 싸지 않아 추격 주의") : "PBR 데이터는 아직 미수집입니다.",
+        has(s.salesCagr) ? (s.salesCagr > 5 && (has(s.opCagr) ? s.opCagr : s.opTrend) > 5 ? "5년 매출과 영업이익 CAGR이 양호" : "5년 실적 성장률은 추가 확인 필요") : "5년 실적 데이터는 아직 미수집입니다.",
+        has(s.obv) ? (s.obv >= 65 ? "가격 대비 OBV가 버티는 편이라 매집 후보로 관찰" : "OBV 신호는 아직 강하지 않음") : "OBV 데이터는 아직 미수집입니다.",
+        has(s.maSetup) ? (s.maSetup >= 65 ? "역배열 수렴 후 정배열 전환 직전 조건에 근접" : "이평선 전환 신호는 아직 약함") : "이동평균 전환 데이터는 아직 미수집입니다."
+      ] : [
+        "KRX 전체 목록에는 포함됐지만 아직 정밀 지표는 수집되지 않았습니다.",
+        `업종: ${s.industry || "-"}`,
+        `주요제품: ${s.product || "-"}`,
+        "다음 단계에서 네이버 증권/DART/차트 데이터를 채우면 자동 점수화됩니다."
+      ];
+      $("dChecks").innerHTML = checks.map(x => `<div>${x}</div>`).join("");
+      $("dEvents").innerHTML = `<div>${s.note}</div><div>큰손 지분/이벤트 점수: ${fmt(s.bigHands)} / ${fmt(s.event)}</div>`;
+      $("dAction").textContent = s.action;
+    }
+
+    function renderThemes() {
+      const themes = ["ALL", ...Array.from(new Set(stocks.map(s => s.theme))).sort((a, b) => a.localeCompare(b, "ko"))];
+      $("theme").innerHTML = themes.map(t => `<option value="${t}">${t === "ALL" ? "전체" : t}</option>`).join("");
+    }
+
+    function render() {
+      renderTable();
+    }
+
+    function saveWeights() {
+      const data = Object.fromEntries(["wQuality","wValue","wGrowth","wTechnical","wEvent"].map(k => [k, $(k).value]));
+      localStorage.setItem("gureumRadarWeights", JSON.stringify(data));
+      render();
+    }
+
+    function loadWeights() {
+      const raw = localStorage.getItem("gureumRadarWeights");
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+      } catch {}
+    }
+
+    function exportCsv() {
+      const rows = filtered();
+      const header = ["code","name","market","theme","score","roe","pbr","per","debt","salesCagr","opTrend","drawdown","obv","maSetup","event","note"];
+      const csv = [header.join(",")].concat(rows.map(s => header.map(k => `"${String(s[k] ?? "").replaceAll('"', '""')}"`).join(","))).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gureum_radar_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function formatDate(value) {
+      if (!value) return "업데이트 기록 없음";
+      return new Intl.DateTimeFormat("ko-KR", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      }).format(new Date(value));
+    }
+
+    async function checkUpdateStatus() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        const status = await response.json();
+        const button = $("updateData");
+        button.hidden = status.canUpdate === false;
+        button.disabled = Boolean(status.running);
+
+        if (status.running) {
+          const phase = status.phase === "market" ? "현재가·기본지표" : "재무·OBV·이평선";
+          button.textContent = "업데이트 중";
+          $("updateStatus").textContent = `${phase} 갱신 중입니다. 전체 완료까지 약 5분 걸립니다.`;
+          setTimeout(checkUpdateStatus, 3000);
+          return;
+        }
+
+        button.textContent = "지금 업데이트";
+        if (status.phase === "error") {
+          $("updateStatus").textContent = `업데이트 오류: ${status.error || "원인 미상"}`;
+        } else {
+          $("updateStatus").textContent = `최근 데이터 업데이트: ${formatDate(status.completedAt)}`;
+        }
+      } catch {
+        $("updateData").hidden = true;
+        $("updateStatus").textContent = "공유용 정적 화면입니다. 데이터 업데이트는 소유자 PC에서 실행합니다.";
+      }
+    }
+
+    async function startUpdate() {
+      const button = $("updateData");
+      button.disabled = true;
+      button.textContent = "시작 중";
+      try {
+        const response = await fetch("/api/update", { method: "POST" });
+        if (!response.ok && response.status !== 409) {
+          throw new Error("업데이트를 시작하지 못했습니다.");
+        }
+        $("updateStatus").textContent = "업데이트를 시작했습니다. 기존 데이터는 계속 볼 수 있습니다.";
+        checkUpdateStatus();
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "지금 업데이트";
+        $("updateStatus").textContent = error.message;
+      }
+    }
+
+    controls.forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener("input", render);
+      if (el) el.addEventListener("change", render);
+    });
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortDir *= -1;
+        else {
+          sortKey = key;
+          sortDir = key === "name" || key === "theme" ? 1 : -1;
+        }
+        render();
+      });
+    });
+    $("saveWeights").addEventListener("click", saveWeights);
+    $("exportCsv").addEventListener("click", exportCsv);
+    $("updateData").addEventListener("click", startUpdate);
+    $("reset").addEventListener("click", () => {
+      $("market").value = "ALL";
+      $("theme").value = "ALL";
+      $("minRoe").value = 12;
+      $("maxPbr").value = 5;
+      $("maxPer").value = 80;
+      $("maxDebt").value = 260;
+      $("minObv").value = 40;
+      $("minMa").value = 35;
+      $("minDrawdown").value = 0;
+      $("search").value = "";
+      $("themeSearch").value = "";
+      render();
+    });
+
+    loadWeights();
+    renderThemes();
+    render();
+    checkUpdateStatus();
+  </script>
+</body>
+</html>

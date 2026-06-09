@@ -1,0 +1,9 @@
+precision_cache.json
+precision_update.log
+update_status.json
+public_url.txt
+*.log
+server_runtime_error.log
+serveo.*
+tunnel.*
+*.tmp
